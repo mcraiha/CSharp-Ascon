@@ -2,6 +2,7 @@
 using NUnit.Framework;
 using CSAscon;
 using System.IO;
+using System.Security.Cryptography;
 
 namespace tests;
 
@@ -404,7 +405,7 @@ public class Asconaead128Tests
 
 		// Act
 		byte[] encrypted16BytesPlusTag = Asconaead128.Encrypt(messageOf16Bytes, new byte[1] {0}, nonce, key);
-		var argumentException1 = Assert.Throws<Exception>(() => Asconaead128.Decrypt(encrypted16BytesPlusTag, emptyAssociatedData, nonce, key));
+		var argumentException1 = Assert.Throws<CryptographicException>(() => Asconaead128.Decrypt(encrypted16BytesPlusTag, emptyAssociatedData, nonce, key));
 
 		// Assert
 		Assert.That(argumentException1!.Message, Is.EqualTo("Tag verification failed, either parameters are incorrect or data has been corrupted"));

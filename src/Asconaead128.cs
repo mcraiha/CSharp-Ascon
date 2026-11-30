@@ -1,4 +1,5 @@
 using System;
+using System.Security.Cryptography;
 using System.Numerics;
 using System.Buffers.Binary;
 
@@ -655,7 +656,7 @@ public static class Asconaead128
 
 		if (result != 0)
 		{
-			throw new Exception("Tag verification failed, either parameters are incorrect or data has been corrupted");
+			throw new CryptographicException("Tag verification failed, either parameters are incorrect or data has been corrupted");
 		}
 
 		return decryptedBytes;

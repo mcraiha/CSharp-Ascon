@@ -2,6 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Numerics;
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices; // For MethodImplOptions.AggressiveInlining
 
 namespace CSAscon;
 
@@ -334,16 +335,19 @@ public static class Asconaead128
 		return ((((int)(result & 0xff) - 1) >> 8) & 1) - 1;
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static ulong PAD(int i) 
 	{ 
 		return 0x01ul << (8 * i); 
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static ulong DSEP()
 	{ 
 		return 0x80ul << 56; 
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static ulong CLEAR(ulong w, int n) 
 	{
 		/* undefined for n == 0 */
@@ -408,6 +412,7 @@ public static class Asconaead128
 		}
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static ulong ROR(ulong x, int n) 
 	{
 		return BitOperations.RotateRight(x, n);

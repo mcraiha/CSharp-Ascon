@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices; // For MethodImplOptions.AggressiveInlining
 
 namespace CSAscon;
 
@@ -287,6 +288,7 @@ public static class Asconhash256
 		s.x[2] = ~s.x[2];
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static ulong PAD(int i) 
 	{ 
 		return 0x01ul << (8 * i);
@@ -321,6 +323,7 @@ public static class Asconhash256
 		}
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static ulong ROR(ulong x, int n) 
 	{
 		return BitOperations.RotateRight(x, n);

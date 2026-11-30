@@ -151,11 +151,11 @@ public static class Asconxof128
 		ascon_inithash(ref s);
 
 		/* absorb full plaintext blocks */
-		Memory<byte> smallBuffer = new byte[8];
+		Span<byte> smallBuffer = stackalloc byte[8];
 		bool loop = true;
 		while (loop)
 		{
-			int readAmount = input.ReadAtLeast(smallBuffer.Span, ASCON_HASH_RATE, throwOnEndOfStream: false);
+			int readAmount = input.ReadAtLeast(smallBuffer, ASCON_HASH_RATE, throwOnEndOfStream: false);
 			if (readAmount == ASCON_HASH_RATE)
 			{
 				s.x[0] ^= LOAD(smallBuffer, 8);
@@ -296,6 +296,21 @@ public static class Asconxof128
 	private static ulong PAD(int i) 
 	{ 
 		return 0x01ul << (8 * i);
+	}
+
+	private static ulong LOAD(ReadOnlySpan<byte> bytes, int n) 
+	{
+		if (n < 8)
+		{
+			Span<byte> tempArray = stackalloc byte[8];
+			bytes.CopyTo(tempArray);
+			
+			return BinaryPrimitives.ReadUInt64LittleEndian(tempArray);
+		}
+		else 
+		{
+			return BinaryPrimitives.ReadUInt64LittleEndian(bytes);
+		}
 	}
 
 	private static ulong LOAD(ReadOnlyMemory<byte> bytes, int n) 

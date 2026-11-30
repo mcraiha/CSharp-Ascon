@@ -180,9 +180,10 @@ public static class Asconxof128
 	/// </summary>
 	/// <param name="input">Stream</param>
 	/// <param name="wantedHashLengthInBytes">How many bytes of hash is wanted (must be at least 1)</param>
+	/// <param name="token">Optional CancellationToken</param>
 	/// <returns>Byte[] that contains the wantedHasLengthInBytes bytes of hash</returns>
 	/// <exception cref="ArgumentException">Stream must be readable</exception>
-	public static async Task<byte[]> HashBytesAsync(Stream input, int wantedHashLengthInBytes)
+	public static async Task<byte[]> HashBytesAsync(Stream input, int wantedHashLengthInBytes, CancellationToken token = default)
 	{
 		if (!input.CanRead)
 		{
@@ -202,7 +203,7 @@ public static class Asconxof128
 		bool loop = true;
 		while (loop)
 		{
-			int readAmount = await input.ReadAtLeastAsync(smallBuffer, ASCON_HASH_RATE, throwOnEndOfStream: false);
+			int readAmount = await input.ReadAtLeastAsync(smallBuffer, ASCON_HASH_RATE, throwOnEndOfStream: false, token);
 			if (readAmount == ASCON_HASH_RATE)
 			{
 				s.x[0] ^= LOAD(smallBuffer, 8);

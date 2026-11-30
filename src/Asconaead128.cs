@@ -393,17 +393,17 @@ public static class Asconaead128
 		}
 	}
 
-	private static async Task STOREBYTESAsync(Stream output, ulong w, int n) 
+	private static async Task STOREBYTESAsync(Stream output, ulong w, int n, CancellationToken token) 
 	{
 		Memory<byte> tempArray = new byte[8];
 		BinaryPrimitives.WriteUInt64LittleEndian(tempArray.Span, w);
 		if (n == 8)
 		{
-			await output.WriteAsync(tempArray);
+			await output.WriteAsync(tempArray, token);
 		}
 		else
 		{
-			await output.WriteAsync(tempArray.Slice(0, n));
+			await output.WriteAsync(tempArray.Slice(0, n), token);
 		}
 	}
 
@@ -540,8 +540,9 @@ public static class Asconaead128
 	/// <param name="associatedData">Associated data (0 - N bytes)</param>
 	/// <param name="nonce">Nonce (16 bytes)</param>
 	/// <param name="key">Key (16 bytes)</param>
+	/// <param name="token">Optional CancellationToken</param>
 	/// <exception cref="ArgumentException">If streams cannot be processed, or nonce doesn't have correct amount of bytes or key doesn't have correct amount of bytes</exception>
-	public static async Task EncryptAsync(Stream messageInput, Stream encryptedOutput, ReadOnlyMemory<byte> associatedData, ReadOnlyMemory<byte> nonce, ReadOnlyMemory<byte> key)
+	public static async Task EncryptAsync(Stream messageInput, Stream encryptedOutput, ReadOnlyMemory<byte> associatedData, ReadOnlyMemory<byte> nonce, ReadOnlyMemory<byte> key, CancellationToken token = default)
 	{
 		if (!messageInput.CanRead)
 		{
@@ -578,14 +579,14 @@ public static class Asconaead128
 		bool loop = true;
 		while (loop)
 		{
-			int readAmount = await messageInput.ReadAtLeastAsync(smallBuffer, ASCON_AEAD_RATE, throwOnEndOfStream: false);
+			int readAmount = await messageInput.ReadAtLeastAsync(smallBuffer, ASCON_AEAD_RATE, throwOnEndOfStream: false, token);
 			if (readAmount == ASCON_AEAD_RATE)
 			{
 				s.x[0] ^= LOAD(smallBuffer, 8);
-				await STOREBYTESAsync(encryptedOutput, s.x[0], 8);
+				await STOREBYTESAsync(encryptedOutput, s.x[0], 8, token);
 
 				s.x[1] ^= LOAD(smallBuffer.Slice(8), 8);
-				await STOREBYTESAsync(encryptedOutput, s.x[1], 8);
+				await STOREBYTESAsync(encryptedOutput, s.x[1], 8, token);
 
 				P(s, nr);
 			}
@@ -601,7 +602,7 @@ public static class Asconaead128
 				if (readAmount >= 8) 
 				{
 					s.x[0] ^= LOAD(smallBuffer, 8);
-					await STOREBYTESAsync(encryptedOutput, s.x[0], 8);
+					await STOREBYTESAsync(encryptedOutput, s.x[0], 8, token);
 					pxIndex = 1;
 					additionalOffset += 8;
 				}
@@ -610,7 +611,7 @@ public static class Asconaead128
 				if (readAmount - additionalOffset > 0) 
 				{
 					s.x[pxIndex] ^= LOAD(smallBuffer.Slice(additionalOffset, readAmount - additionalOffset), readAmount - additionalOffset);
-					await STOREBYTESAsync(encryptedOutput, s.x[pxIndex], readAmount - additionalOffset);
+					await STOREBYTESAsync(encryptedOutput, s.x[pxIndex], readAmount - additionalOffset, token);
 				}
 			}
 		}
@@ -618,8 +619,8 @@ public static class Asconaead128
 		ascon_final(ref s, asconKey);
 
 		/* set tag */
-		await STOREBYTESAsync(encryptedOutput, s.x[3], 8);
-		await STOREBYTESAsync(encryptedOutput, s.x[4], 8);
+		await STOREBYTESAsync(encryptedOutput, s.x[3], 8, token);
+		await STOREBYTESAsync(encryptedOutput, s.x[4], 8, token);
 	}
 
 	/// <summary>
@@ -784,9 +785,10 @@ public static class Asconaead128
 	/// <param name="associatedData">Associated data (0 - N bytes)</param>
 	/// <param name="nonce">Nonce (16 bytes)</param>
 	/// <param name="key">Key (16 bytes)</param>
+	/// <param name="token">Optional CancellationToken</param>
 	/// <returns>0 on success; Otherwise failure</returns>
 	/// <exception cref="ArgumentException">If input does not have enough bytes, or nonce doesn't have correct amount of bytes or key doesn't have correct amount of bytes</exception>
-	public static async Task<int> DecryptAsync(Stream encryptedInput, Stream decryptedOutput, ReadOnlyMemory<byte> associatedData, ReadOnlyMemory<byte> nonce, ReadOnlyMemory<byte> key)
+	public static async Task<int> DecryptAsync(Stream encryptedInput, Stream decryptedOutput, ReadOnlyMemory<byte> associatedData, ReadOnlyMemory<byte> nonce, ReadOnlyMemory<byte> key, CancellationToken token = default)
 	{
 		if (!encryptedInput.CanRead)
 		{
@@ -822,7 +824,7 @@ public static class Asconaead128
 		Memory<byte> secondaryBuffer = new byte[ASCON_AEAD_RATE];
 		Memory<byte> tagBuffer = new byte[CRYPTO_ABYTES];
 
-		int readAmount = await encryptedInput.ReadAtLeastAsync(primaryBuffer, ASCON_AEAD_RATE, throwOnEndOfStream: false);
+		int readAmount = await encryptedInput.ReadAtLeastAsync(primaryBuffer, ASCON_AEAD_RATE, throwOnEndOfStream: false, token);
 
 		if (readAmount < CRYPTO_ABYTES)
 		{
@@ -833,18 +835,18 @@ public static class Asconaead128
 		bool loop = true;
 		while (loop)
 		{
-			readAmount = await encryptedInput.ReadAtLeastAsync(secondaryBuffer, ASCON_AEAD_RATE, throwOnEndOfStream: false);
+			readAmount = await encryptedInput.ReadAtLeastAsync(secondaryBuffer, ASCON_AEAD_RATE, throwOnEndOfStream: false, token);
 
 			if (readAmount == ASCON_AEAD_RATE)
 			{
 				ulong cx = LOAD(primaryBuffer, 8);
 				s.x[0] ^= cx;
-				await STOREBYTESAsync(decryptedOutput, s.x[0], 8);
+				await STOREBYTESAsync(decryptedOutput, s.x[0], 8, token);
 				s.x[0] = cx;
 
 				cx = LOAD(primaryBuffer.Slice(8), 8);
 				s.x[1] ^= cx;
-				await STOREBYTESAsync(decryptedOutput, s.x[1], 8);
+				await STOREBYTESAsync(decryptedOutput, s.x[1], 8, token);
 				s.x[1] = cx;
 				
 				P(s, nr);
@@ -867,7 +869,7 @@ public static class Asconaead128
 				{
 					ulong cx = LOAD(primaryBuffer, 8);
 					s.x[0] ^= cx;
-					await STOREBYTESAsync(decryptedOutput, s.x[0], 8);
+					await STOREBYTESAsync(decryptedOutput, s.x[0], 8, token);
 					s.x[0] = cx;
 					pxIndex = 1;
 					additionalOffset += 8;
@@ -878,7 +880,7 @@ public static class Asconaead128
 				{
 					ulong cx = LOAD(primaryBuffer.Slice(additionalOffset, readAmount - additionalOffset), readAmount - additionalOffset);
 					s.x[pxIndex] ^= cx;
-					await STOREBYTESAsync(decryptedOutput, s.x[pxIndex], readAmount - additionalOffset);
+					await STOREBYTESAsync(decryptedOutput, s.x[pxIndex], readAmount - additionalOffset, token);
 					s.x[pxIndex] = CLEAR(s.x[pxIndex], readAmount - additionalOffset);
 					s.x[pxIndex] ^= cx;
 				}

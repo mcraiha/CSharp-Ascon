@@ -1,3 +1,6 @@
+## Version 1.2.0 (not released yet)
+- Support CancellationToken with async methods
+
 ## Version 1.1.0 (released 2026-11-18)
 - Support net11.0
 - Drop support for .NET 8 (**BREAKING**)

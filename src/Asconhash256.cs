@@ -178,9 +178,10 @@ public static class Asconhash256
 	/// Get Asconhash256 for given Stream input async
 	/// </summary>
 	/// <param name="input">Stream</param>
+	/// <param name="token">Optional CancellationToken</param>
 	/// <returns>Byte[] that contains the 32 bytes of hash</returns>
 	/// <exception cref="ArgumentException">Stream must be readable</exception>
-	public static async Task<byte[]> HashBytesAsync(Stream input)
+	public static async Task<byte[]> HashBytesAsync(Stream input, CancellationToken token = default)
 	{
 		if (!input.CanRead)
 		{
@@ -198,7 +199,7 @@ public static class Asconhash256
 		bool loop = true;
 		while (loop)
 		{
-			int readAmount = await input.ReadAtLeastAsync(smallBuffer, ASCON_HASH_RATE, throwOnEndOfStream: false);
+			int readAmount = await input.ReadAtLeastAsync(smallBuffer, ASCON_HASH_RATE, throwOnEndOfStream: false, token);
 			if (readAmount == ASCON_HASH_RATE)
 			{
 				s.x[0] ^= LOAD(smallBuffer, 8);

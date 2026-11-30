@@ -299,11 +299,11 @@ public static class Asconhash256
 			Span<byte> tempArray = stackalloc byte[8];
 			bytes.Span.CopyTo(tempArray);
 			
-			return BitConverter.ToUInt64(tempArray);
+			return BinaryPrimitives.ReadUInt64LittleEndian(tempArray);
 		}
 		else 
 		{
-			return BitConverter.ToUInt64(bytes.Span);
+			return BinaryPrimitives.ReadUInt64LittleEndian(bytes.Span);
 		}
 	}
 

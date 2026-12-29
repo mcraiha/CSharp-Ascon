@@ -16,7 +16,7 @@ public static class Common
 	public static void WriteToString(StringWriter sw, string label, byte[] data, int length)
 	{
 		sw.Write(label);
-		sw.Write(BitConverter.ToString(data).Replace("-", string.Empty).Substring(0, length * 2));
+		sw.Write(Convert.ToHexString(data).Substring(0, length * 2));
 		sw.Write("\n");
 	}
 

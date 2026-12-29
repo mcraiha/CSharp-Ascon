@@ -94,13 +94,13 @@ public static class Asconaead128
 		}
 	}
 
-	private static void ascon_loadkey(ref ascon_key_t key, ReadOnlyMemory<byte> k) 
+	private static void ascon_loadkey(ref ascon_key_t key, ReadOnlySpan<byte> k) 
 	{
 		key.x[0] = LOAD(k, 8);
 		key.x[1] = LOAD(k.Slice(8), 8);
 	}
 
-	private static void ascon_initaead(ref ascon_state_t s, ascon_key_t key, ReadOnlyMemory<byte> npub) 
+	private static void ascon_initaead(ref ascon_state_t s, ascon_key_t key, ReadOnlySpan<byte> npub) 
 	{
 		s.x[0] = ASCON_128A_IV;
 
@@ -116,7 +116,7 @@ public static class Asconaead128
   		s.x[4] ^= key.x[1];
 	}
 
-	private static void ascon_adata(ref ascon_state_t s, ReadOnlyMemory<byte> ad) 
+	private static void ascon_adata(ref ascon_state_t s, ReadOnlySpan<byte> ad) 
 	{
 		const int nr = (ASCON_AEAD_RATE == 8) ? 6 : 8;
 
@@ -154,7 +154,7 @@ public static class Asconaead128
 		s.x[4] ^= DSEP();
 	}
 
-	private static void ascon_encrypt(ref ascon_state_t s, Memory<byte> c, ReadOnlyMemory<byte> m) 
+	private static void ascon_encrypt(ref ascon_state_t s, Span<byte> c, ReadOnlySpan<byte> m) 
 	{
 		const int nr = (ASCON_AEAD_RATE == 8) ? 6 : 8;
 		/* full plaintext blocks */
@@ -195,7 +195,7 @@ public static class Asconaead128
 		}
 	}
 
-	private static void ascon_decrypt(ref ascon_state_t s, Memory<byte> m, ReadOnlyMemory<byte> c) 
+	private static void ascon_decrypt(ref ascon_state_t s, Span<byte> m, ReadOnlySpan<byte> c) 
 	{
 		const int nr = (ASCON_AEAD_RATE == 8) ? 6 : 8;
 		/* full ciphertext blocks */
@@ -355,6 +355,21 @@ public static class Asconaead128
 		return w & mask;
 	}
 
+	private static ulong LOAD(ReadOnlySpan<byte> bytes, int n) 
+	{
+		if (n < 8)
+		{
+			Span<byte> tempArray = stackalloc byte[8];
+			bytes.CopyTo(tempArray);
+			
+			return BinaryPrimitives.ReadUInt64LittleEndian(tempArray);
+		}
+		else 
+		{
+			return BinaryPrimitives.ReadUInt64LittleEndian(bytes);
+		}
+	}
+
 	private static ulong LOAD(ReadOnlyMemory<byte> bytes, int n) 
 	{
 		if (n < 8)
@@ -370,17 +385,17 @@ public static class Asconaead128
 		}
 	}
 
-	private static void STOREBYTES(Memory<byte> bytes, ulong w, int n) 
+	private static void STOREBYTES(Span<byte> bytes, ulong w, int n) 
 	{
 		Span<byte> tempArray = stackalloc byte[8];
 		BinaryPrimitives.WriteUInt64LittleEndian(tempArray, w);
 		if (n == 8)
 		{
-			tempArray.CopyTo(bytes.Span);
+			tempArray.CopyTo(bytes);
 		}
 		else
 		{
-			tempArray.Slice(0, n).CopyTo(bytes.Span);
+			tempArray.Slice(0, n).CopyTo(bytes);
 		}
 	}
 
@@ -457,7 +472,7 @@ public static class Asconaead128
 	/// <param name="nonce">Nonce (16 bytes)</param>
 	/// <param name="key">Key (16 bytes)</param>
 	/// <exception cref="ArgumentException">If streams cannot be processed, or nonce doesn't have correct amount of bytes or key doesn't have correct amount of bytes</exception>
-	public static void Encrypt(Stream messageInput, Stream encryptedOutput, ReadOnlyMemory<byte> associatedData, ReadOnlyMemory<byte> nonce, ReadOnlyMemory<byte> key)
+	public static void Encrypt(Stream messageInput, Stream encryptedOutput, ReadOnlySpan<byte> associatedData, ReadOnlySpan<byte> nonce, ReadOnlySpan<byte> key)
 	{
 		if (!messageInput.CanRead)
 		{
@@ -490,11 +505,11 @@ public static class Asconaead128
 		const int nr = (ASCON_AEAD_RATE == 8) ? 6 : 8;
 
 		/* full plaintext blocks */
-		Memory<byte> smallBuffer = new byte[ASCON_AEAD_RATE];
+		Span<byte> smallBuffer = new byte[ASCON_AEAD_RATE];
 		bool loop = true;
 		while (loop)
 		{
-			int readAmount = messageInput.ReadAtLeast(smallBuffer.Span, ASCON_AEAD_RATE, throwOnEndOfStream: false);
+			int readAmount = messageInput.ReadAtLeast(smallBuffer, ASCON_AEAD_RATE, throwOnEndOfStream: false);
 			if (readAmount == ASCON_AEAD_RATE)
 			{
 				s.x[0] ^= LOAD(smallBuffer, 8);
@@ -574,9 +589,9 @@ public static class Asconaead128
 
 		/* perform ascon computation */
 		ascon_key_t asconKey = new ascon_key_t();
-		ascon_loadkey(ref asconKey, key);
-		ascon_initaead(ref s, asconKey, nonce);
-		ascon_adata(ref s, associatedData);
+		ascon_loadkey(ref asconKey, key.Span);
+		ascon_initaead(ref s, asconKey, nonce.Span);
+		ascon_adata(ref s, associatedData.Span);
 
 		const int nr = (ASCON_AEAD_RATE == 8) ? 6 : 8;
 
@@ -677,7 +692,7 @@ public static class Asconaead128
 	/// <param name="key">Key (16 bytes)</param>
 	/// <returns>0 on success; Otherwise failure</returns>
 	/// <exception cref="ArgumentException">If input does not have enough bytes, or nonce doesn't have correct amount of bytes or key doesn't have correct amount of bytes</exception>
-	public static int Decrypt(Stream encryptedInput, Stream decryptedOutput, ReadOnlyMemory<byte> associatedData, ReadOnlyMemory<byte> nonce, ReadOnlyMemory<byte> key)
+	public static int Decrypt(Stream encryptedInput, Stream decryptedOutput, ReadOnlySpan<byte> associatedData, ReadOnlySpan<byte> nonce, ReadOnlySpan<byte> key)
 	{
 		if (!encryptedInput.CanRead)
 		{
@@ -820,9 +835,9 @@ public static class Asconaead128
 
 		/* perform ascon computation */
 		ascon_key_t asconKey = new ascon_key_t();
-		ascon_loadkey(ref asconKey, key);
-		ascon_initaead(ref s, asconKey, nonce);
-		ascon_adata(ref s, associatedData);
+		ascon_loadkey(ref asconKey, key.Span);
+		ascon_initaead(ref s, asconKey, nonce.Span);
+		ascon_adata(ref s, associatedData.Span);
 		
 		const int nr = (ASCON_AEAD_RATE == 8) ? 6 : 8;
 		/* full ciphertext blocks */
@@ -921,12 +936,12 @@ public static class Asconaead128
 		ascon_key_t key = new ascon_key_t();
 		ascon_loadkey(ref key, k);
 		ascon_initaead(ref s, key, npub);
-		ascon_adata(ref s, new ReadOnlyMemory<byte>(ad, 0, adlen));
-		ascon_encrypt(ref s, c, new ReadOnlyMemory<byte>(m, 0, mlen));
+		ascon_adata(ref s, new ReadOnlySpan<byte>(ad, 0, adlen));
+		ascon_encrypt(ref s, c, new ReadOnlySpan<byte>(m, 0, mlen));
 		ascon_final(ref s, key);
 		/* set tag */
-		STOREBYTES(new Memory<byte>(c, mlen, 8), s.x[3], 8);
-		STOREBYTES(new Memory<byte>(c, mlen + 8, 8), s.x[4], 8);
+		STOREBYTES(new Span<byte>(c, mlen, 8), s.x[3], 8);
+		STOREBYTES(new Span<byte>(c, mlen + 8, 8), s.x[4], 8);
 		return 0;
 	}
 
@@ -956,12 +971,12 @@ public static class Asconaead128
 		ascon_key_t key = new ascon_key_t();
 		ascon_loadkey(ref key, k);
 		ascon_initaead(ref s, key, npub);
-		ascon_adata(ref s, new ReadOnlyMemory<byte>(ad, 0, adlen));
-		ascon_decrypt(ref s, m, new ReadOnlyMemory<byte>(c, 0, clen));
+		ascon_adata(ref s, new ReadOnlySpan<byte>(ad, 0, adlen));
+		ascon_decrypt(ref s, m, new ReadOnlySpan<byte>(c, 0, clen));
 		ascon_final(ref s, key);
 		/* verify tag (should be constant time, check compiler output) */
-		s.x[3] ^= LOAD(new ReadOnlyMemory<byte>(c, clen, 8), 8);
-		s.x[4] ^= LOAD(new ReadOnlyMemory<byte>(c, clen + 8, 8), 8);
+		s.x[3] ^= LOAD(new ReadOnlySpan<byte>(c, clen, 8), 8);
+		s.x[4] ^= LOAD(new ReadOnlySpan<byte>(c, clen + 8, 8), 8);
 		return NOTZERO(s.x[3], s.x[4]);
 	}
 }

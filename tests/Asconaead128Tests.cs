@@ -261,14 +261,14 @@ public class Asconaead128Tests
 
 				MemoryStream inputStream = new MemoryStream(msg, 0, mlen);
 				MemoryStream encryptedStream = new MemoryStream(capacity: mlen + Asconaead128.CRYPTO_ABYTES);
-				Asconaead128.Encrypt(inputStream, encryptedStream, new ReadOnlyMemory<byte>(ad, 0, adlen), nonce, key);
+				Asconaead128.Encrypt(inputStream, encryptedStream, new ReadOnlySpan<byte>(ad, 0, adlen), nonce, key);
 				encryptedStream.Position = 0;
 				byte[] encrypted = encryptedStream.ToArray();
 				Common.WriteToString(sw, "CT = ", encrypted, encrypted.Length);
 				sw.Write("\n");
 
 				MemoryStream decryptedMessageMs = new MemoryStream(capacity: mlen);
-				int func_ret = Asconaead128.Decrypt(encryptedStream, decryptedMessageMs, new ReadOnlyMemory<byte>(ad, 0, adlen), nonce, key);
+				int func_ret = Asconaead128.Decrypt(encryptedStream, decryptedMessageMs, new ReadOnlySpan<byte>(ad, 0, adlen), nonce, key);
 				Assert.That(func_ret, Is.EqualTo(0), $"Asconaead128.Decrypt for stream returned {func_ret}");
 
 				byte[] decrypted = decryptedMessageMs.ToArray();

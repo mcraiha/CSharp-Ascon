@@ -67,7 +67,7 @@ public static class Asconxof128
 		s.x[4] = 0xe0547524db6f0bde;
 	}
 
-	private static void ascon_absorb(ref ascon_state_t s, ReadOnlyMemory<byte> input, int inlen)
+	private static void ascon_absorb(ref ascon_state_t s, ReadOnlySpan<byte> input, int inlen)
 	{
 		/* absorb full plaintext blocks */
 		int offset = 0;
@@ -84,7 +84,7 @@ public static class Asconxof128
 		s.x[0] ^= PAD(inlen);
 	}
 
-	private static void ascon_squeeze(ref ascon_state_t s, Memory<byte> output, int outlen)
+	private static void ascon_squeeze(ref ascon_state_t s, Span<byte> output, int outlen)
 	{
 		/* squeeze full output blocks */
 		P(s, 12);
@@ -100,7 +100,7 @@ public static class Asconxof128
 		STOREBYTES(output.Slice(offset), s.x[0], outlen);
 	}
 
-	private static int ascon_xof(Memory<byte> output, int outlen, ReadOnlyMemory<byte> input, int inlen) 
+	private static int ascon_xof(Span<byte> output, int outlen, ReadOnlySpan<byte> input, int inlen) 
 	{
 		ascon_state_t s = new ascon_state_t();
 
@@ -114,10 +114,10 @@ public static class Asconxof128
 	/// <summary>
 	/// Get Asconxof128 for given input
 	/// </summary>
-	/// <param name="input">ReadOnlyMemory of input bytes</param>
+	/// <param name="input">ReadOnlySpan of input bytes</param>
 	/// <param name="wantedHashLengthInBytes">How many bytes of hash is wanted (must be at least 1)</param>
 	/// <returns>Byte[] that contains the wantedHasLengthInBytes bytes of hash</returns>
-	public static byte[] HashBytes(ReadOnlyMemory<byte> input, int wantedHashLengthInBytes)
+	public static byte[] HashBytes(ReadOnlySpan<byte> input, int wantedHashLengthInBytes)
 	{
 		ArgumentOutOfRangeException.ThrowIfLessThan<int>(wantedHashLengthInBytes, 1, "wantedHashLengthInBytes must be at least 1");
 
@@ -228,11 +228,11 @@ public static class Asconxof128
 	/// <summary>
 	/// Get Asconxof128 for given input
 	/// </summary>
-	/// <param name="output">Memory output (must be at least 1 byte!)</param>
-	/// <param name="input">ReadOnlyMemory of input bytes</param>
+	/// <param name="output">Span output (must be at least 1 byte!)</param>
+	/// <param name="input">ReadOnlySpan of input bytes</param>
 	/// <returns>0 on success</returns>
 	/// <remarks>Lowest level, use only if you know what you are doing</remarks>
-	public static int crypto_hash(Memory<byte> output, ReadOnlyMemory<byte> input)
+	public static int crypto_hash(Span<byte> output, ReadOnlySpan<byte> input)
 	{
 		return ascon_xof(output, output.Length, input, input.Length);
 	}
@@ -328,17 +328,17 @@ public static class Asconxof128
 		}
 	}
 
-	private static void STOREBYTES(Memory<byte> bytes, ulong w, int n) 
+	private static void STOREBYTES(Span<byte> bytes, ulong w, int n) 
 	{
 		Span<byte> tempArray = stackalloc byte[8];
 		BinaryPrimitives.WriteUInt64LittleEndian(tempArray, w);
 		if (n == 8)
 		{
-			tempArray.CopyTo(bytes.Span);
+			tempArray.CopyTo(bytes);
 		}
 		else
 		{
-			tempArray.Slice(0, n).CopyTo(bytes.Span);
+			tempArray.Slice(0, n).CopyTo(bytes);
 		}
 	}
 

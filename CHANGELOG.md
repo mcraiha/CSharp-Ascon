@@ -1,5 +1,7 @@
-## Version 1.2.0 (not released yet)
-- Support CancellationToken with async methods
+## Version 1.2.0 (released 2026-12-30)
+- Support CancellationToken with async methods (**FEATURE**)
+- Use Span instead of Memory for parameters (**BREAKING**)
+- Use AggressiveInlining for certain methods
 
 ## Version 1.1.0 (released 2026-11-18)
 - Support net11.0

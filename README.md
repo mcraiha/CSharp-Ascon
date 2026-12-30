@@ -252,19 +252,20 @@ there are four different input sizes (64 bytes, 1024 bytes, 65536 bytes and 1 Mi
 
 Below is one run of the benchmark  
 ```
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8457/25H2/2025Update/HudsonValley2)
-AMD Ryzen 5 7600 3.80GHz, 1 CPU, 12 logical and 6 physical cores
-.NET SDK 10.0.100
-  [Host]     : .NET 10.0.0 (10.0.0, 10.0.25.52411), X64 RyuJIT x86-64-v4
-  DefaultJob : .NET 10.0.0 (10.0.0, 10.0.25.52411), X64 RyuJIT x86-64-v4
+BenchmarkDotNet v0.16.0-preview.2, Windows 11 (10.0.26300.10251)
+AMD Ryzen 5 7600 3.79GHz, 1 CPU, 12 logical and 6 physical cores
+Memory: 31,09 GB Total, 23,69 GB Available
+.NET SDK 11.0.100
+  [Host]     : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v4
+  DefaultJob : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v4
 
 
-| Method                        | Mean           | Error        | StdDev       | Gen0   | Allocated |
-|------------------------------ |---------------:|-------------:|-------------:|-------:|----------:|
-| Encrypt_64bytes_Ascon128      |       651.2 ns |      5.57 ns |      4.65 ns | 0.0057 |     104 B |
-| Encrypt_1024bytes_Ascon128    |     5,474.4 ns |      7.36 ns |      5.75 ns |      - |     104 B |
-| Encrypt_65536bytes_Ascon128   |   330,002.3 ns |  1,648.61 ns |  1,376.67 ns |      - |     104 B |
-| Encrypt_1048576bytes_Ascon128 | 5,267,676.1 ns | 17,209.34 ns | 14,370.58 ns |      - |     104 B |
+| Method                        | Mean           | Error       | StdDev      | Median         | Gen0   | Allocated |
+|------------------------------ |---------------:|------------:|------------:|---------------:|-------:|----------:|
+| Encrypt_64bytes_Ascon128      |       525.0 ns |    10.36 ns |    18.41 ns |       513.9 ns | 0.0057 |     104 B |
+| Encrypt_1024bytes_Ascon128    |     4,264.9 ns |    11.92 ns |     9.30 ns |     4,262.4 ns |      - |     104 B |
+| Encrypt_65536bytes_Ascon128   |   262,391.8 ns | 4,482.64 ns | 4,193.06 ns |   259,547.9 ns |      - |     104 B |
+| Encrypt_1048576bytes_Ascon128 | 4,113,961.4 ns | 6,865.06 ns | 5,359.79 ns | 4,111,770.7 ns |      - |     104 B |
 
 ```
 
@@ -278,19 +279,20 @@ there are four different input sizes (64 bytes, 1024 bytes, 65536 bytes and 1 Mi
 
 Below is one run of the benchmark 
 ```
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8655/25H2/2025Update/HudsonValley2)
-AMD Ryzen 5 7600 3.80GHz, 1 CPU, 12 logical and 6 physical cores
-.NET SDK 10.0.100
-  [Host]     : .NET 10.0.0 (10.0.0, 10.0.25.52411), X64 RyuJIT x86-64-v4
-  DefaultJob : .NET 10.0.0 (10.0.0, 10.0.25.52411), X64 RyuJIT x86-64-v4
+BenchmarkDotNet v0.16.0-preview.2, Windows 11 (10.0.26300.10251)
+AMD Ryzen 5 7600 3.79GHz, 1 CPU, 12 logical and 6 physical cores
+Memory: 31,09 GB Total, 23,68 GB Available
+.NET SDK 11.0.100
+  [Host]     : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v4
+  DefaultJob : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v4
 
 
-| Method           | Mean          | Error      | StdDev     | Gen0   | Allocated |
-|----------------- |--------------:|-----------:|-----------:|-------:|----------:|
-| Hash64Bytes      |      1.318 us |  0.0020 us |  0.0016 us | 0.0057 |     120 B |
-| Hash1024Bytes    |     14.130 us |  0.1653 us |  0.1380 us |      - |     120 B |
-| Hash65536Bytes   |    872.998 us | 10.0247 us |  8.3711 us |      - |     120 B |
-| Hash1048576Bytes | 13,931.216 us | 97.0266 us | 75.7520 us |      - |     120 B |
+| Method           | Mean          | Error     | StdDev    | Gen0   | Allocated |
+|----------------- |--------------:|----------:|----------:|-------:|----------:|
+| Hash64Bytes      |      1.114 us | 0.0054 us | 0.0042 us | 0.0057 |     120 B |
+| Hash1024Bytes    |     12.076 us | 0.0044 us | 0.0035 us |      - |     120 B |
+| Hash65536Bytes   |    745.658 us | 3.5488 us | 2.9634 us |      - |     120 B |
+| Hash1048576Bytes | 11,875.688 us | 4.3646 us | 3.6447 us |      - |     120 B |
 
 ```
 
@@ -304,19 +306,20 @@ there are four different input sizes (64 bytes, 1024 bytes, 65536 bytes and 1 Mi
 
 Below is one run of the benchmark 
 ```
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8655/25H2/2025Update/HudsonValley2)
-AMD Ryzen 5 7600 3.80GHz, 1 CPU, 12 logical and 6 physical cores
-.NET SDK 10.0.100
-  [Host]     : .NET 10.0.0 (10.0.0, 10.0.25.52411), X64 RyuJIT x86-64-v4
-  DefaultJob : .NET 10.0.0 (10.0.0, 10.0.25.52411), X64 RyuJIT x86-64-v4
+BenchmarkDotNet v0.16.0-preview.2, Windows 11 (10.0.26300.10251)
+AMD Ryzen 5 7600 3.79GHz, 1 CPU, 12 logical and 6 physical cores
+Memory: 31,09 GB Total, 23,67 GB Available
+.NET SDK 11.0.100
+  [Host]     : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v4
+  DefaultJob : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v4
 
 
-| Method           | Mean          | Error       | StdDev      | Gen0   | Allocated |
-|----------------- |--------------:|------------:|------------:|-------:|----------:|
-| Hash64Bytes      |      1.099 us |   0.0026 us |   0.0020 us | 0.0057 |     104 B |
-| Hash1024Bytes    |     14.000 us |   0.2158 us |   0.2019 us |      - |     104 B |
-| Hash65536Bytes   |    866.776 us |  15.2567 us |  14.2711 us |      - |     104 B |
-| Hash1048576Bytes | 13,866.632 us | 187.6229 us | 175.5026 us |      - |     104 B |
+| Method           | Mean            | Error        | StdDev       | Gen0   | Allocated |
+|----------------- |----------------:|-------------:|-------------:|-------:|----------:|
+| Hash64Bytes      |        927.4 ns |     13.55 ns |     12.67 ns | 0.0057 |     104 B |
+| Hash1024Bytes    |     11,929.0 ns |    188.09 ns |    175.94 ns |      - |     104 B |
+| Hash65536Bytes   |    754,220.3 ns | 12,363.97 ns | 11,565.26 ns |      - |     104 B |
+| Hash1048576Bytes | 11,906,184.9 ns | 89,693.06 ns | 70,026.44 ns |      - |     104 B |
 
 ```
 
